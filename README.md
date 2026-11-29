@@ -14,8 +14,8 @@ Read [Background](#background) to learn the game, follow [Install](#install) and
 
 - [Background](#background)
   - [UNSW Battlecode](#unsw-battlecode)
-  - [The game in one minute](#the-game-in-one-minute)
-  - [How our bot came to be](#how-our-bot-came-to-be)
+  - [A brief description of the game](#a-brief-description-of-the-game)
+  - [Our bot's development process](#our-bots-development-process)
 - [Install](#install)
 - [Usage](#usage)
   - [Play one game](#play-one-game)
@@ -44,20 +44,40 @@ to play well and think fast.
 
 ### A brief description of the game
 
-- Two teams play on a rectangular grid that wraps around at the edges. Some tile edges are
-  blocked by kelp, and portals link pairs of edges that are far apart.
-- A team is comprised of dragons: snakes made of segments. Each team has one queen; every other
-  dragon is a worker, created when a dragon splits in two.
-- Dragons grow by eating pearls, which reappear on their tiles on a map-dependent timer.
-- A dragon dies if its head runs into kelp or into any dragon's body, and two heads that meet
-  both die. A dead dragon leaves pearls behind.
-- Every dragon gets one free step per turn for each four segments of its length (rounded up).
-  Steps beyond the free ones are allowed but cost a segment each.
-- Each dragon is controlled by its own copy of the bot. It sees only the 7×7 square around its
-  head and can talk to teammates only through short sonar signals.
-- A game lasts 500 rounds. A team wins by eliminating the other team; otherwise the team with
-  the longer queen wins, then the team with the longest dragon, then the team with the greater
-  total length.
+![Start of a game on the Stripes map: a teal team of two dragons on the left and a purple team of two on the right, with a yellow badge on each queen, on a dark blue grid divided by green kelp walls, with coloured rings marking the ends of portals](images/game_sample.png)
+
+The image above shows the first round of a game on the Stripes map (`maps/stripes.map`). The teal
+team starts on the left and the purple team on the right.
+
+- **The map:** Two teams play on a rectangular grid that wraps around at the edges, so a dragon
+  that leaves the right side comes back on the left. The green lines in the image are kelp, which
+  blocks the tile edges it grows on. Every map is symmetric, so both teams start in mirrored
+  positions.
+- **Portals:** The coloured rings are portals. Each portal has two ends, drawn in the same colour,
+  and a dragon that moves through one end comes out of the other. In the image, the purple and red
+  portals connect the left half of the map to the right half, while the others link two nearby
+  edges.
+- **Dragons:** A team is comprised of dragons: snakes made of segments. Each team has one queen,
+  marked in the image by a yellow badge, and every other dragon is a worker. On Stripes, each team
+  starts with a queen and one worker, both two segments long.
+- **Splitting:** A dragon at least four segments long can split in two, as long as both parts keep
+  at least two segments. The part that splits off becomes a new worker.
+- **Pearls:** Dragons grow by eating pearls: moving onto a pearl adds one segment. Pearls appear
+  only on certain tiles and reappear on a map-dependent timer. None have appeared yet in the image.
+- **Moving:** Each round, every dragon takes one turn, and the two queens move first. A dragon gets
+  one free step per turn for each four segments of its length (rounded up). Steps beyond the free
+  ones cost a segment each, and a dragon only two segments long can't afford them, so every dragon
+  in the image can move one tile per turn.
+- **Dying:** A dragon dies if its head runs into kelp, its own body or another dragon's body, and
+  two heads that meet both die. A dead dragon leaves pearls on every other tile it covered, about
+  half its length.
+- **Seeing and talking:** Each dragon is controlled by its own copy of the bot. It sees only the
+  7×7 square around its head, three tiles in each direction, and can talk to teammates only
+  through sonar: a short number sent north, east, south or west that travels until it reaches a
+  dragon or kelp.
+- **Winning:** A game lasts 500 rounds. A team wins by eliminating the other team; otherwise the
+  team with the longer queen wins (a dead queen counts as zero), then the team with the longest
+  dragon, then the team with the greater total length.
 
 ### Our bot's development process
 
@@ -83,8 +103,9 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-Keep that exact version: older releases, such as 1.1.0, do not implement the rule changes of
-2 October 2026, so they play different games.
+Keep the engine at version 1.2.9, the version pinned in `requirements.txt` and run by the judge.
+Older releases, such as 1.1.0, do not implement the rule changes of 2 October 2026, so they
+play different games.
 
 To check the install, run `unswbc --help`; it should list the engine's commands.
 
@@ -149,7 +170,7 @@ For deeper analysis (paired seeds, both sides, replay statistics), see the scrip
 
 ### Submitting
 
-Submissions are made by the team member who holds the contest key (see [Security](#security)).
+Submissions are made by the team member who holds the contest key.
 To propose a bot for submission, follow [Contributing](#contributing).
 
 ## About the Bot
@@ -237,7 +258,7 @@ Changes from teammates and future contributors are welcome.
    next version number, such as `bot-v40.2.0` (add `-yourname`).
    Never edit a bot in place, and never change anything in `bots/Old/` or
    `battlecode-automation/panel.json`.
-2. **Change one idea at a time:** So that testing can help determine whether it helped.
+2. **Implement one idea at a time:** In our experience, too many changes at once will mess everything up.
 3. **Test it:** Run `run_all.sh` against the current bot in both side orders, and against the
    other bots in `bots/New/current/`. Keep the change only if it wins more than half its games
    against the current bot and does not lose more often to any other opponent or in any loss
